@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_staff_schedule_list" model="ir.ui.view">
+        <field name="name">staff.schedule.list</field>
+        <field name="model">staff.schedule</field>
+        <field name="arch" type="xml">
+            <list string="Weekly Schedules">
+                <field name="week_start"/>
+                <field name="branch_id"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'published'"/>
+                <field name="published_by" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_staff_schedule_form" model="ir.ui.view">
+        <field name="name">staff.schedule.form</field>
+        <field name="model">staff.schedule</field>
+        <field name="arch" type="xml">
+            <form string="Weekly Schedule">
+                <header>
+                    <button name="action_publish" type="object" string="Publish"
+                            class="btn-primary" invisible="state != 'draft'"
+                            groups="staff_management.group_staff_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,published"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="branch_id" readonly="state != 'draft'"/>
+                            <field name="week_start" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="published_by" invisible="state != 'published'"/>
+                            <field name="published_on" invisible="state != 'published'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Shifts" name="shifts">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="employee_id"/>
+                                    <field name="job_id"/>
+                                    <field name="date_start"/>
+                                    <field name="date_end"/>
+                                    <field name="duration" readonly="1" sum="Total Hours"/>
+                                    <field name="deployment_request_id" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Manpower Requirements" name="manpower"
+                              groups="staff_management.group_staff_manager">
+                            <field name="requirement_ids">
+                                <list editable="bottom"
+                                      decoration-danger="staffing_status == 'understaffed'"
+                                      decoration-warning="staffing_status == 'overstaffed'">
+                                    <field name="job_id"/>
+                                    <field name="date_start"/>
+                                    <field name="date_end"/>
+                                    <field name="required_count"/>
+                                    <field name="actual_count" readonly="1"/>
+                                    <field name="shortage_count" readonly="1"/>
+                                    <field name="surplus_count" readonly="1"/>
+                                    <field name="staffing_status" widget="badge"
+                                           decoration-danger="staffing_status == 'understaffed'"
+                                           decoration-success="staffing_status == 'adequate'"
+                                           decoration-warning="staffing_status == 'overstaffed'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_staff_schedule_search" model="ir.ui.view">
+        <field name="name">staff.schedule.search</field>
+        <field name="model">staff.schedule</field>
+        <field name="arch" type="xml">
+            <search string="Search Schedules">
+                <field name="week_start"/>
+                <field name="branch_id"/>
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Published" name="published" domain="[('state', '=', 'published')]"/>
+                <group>
+                    <filter string="Branch" name="group_branch" context="{'group_by': 'branch_id'}"/>
+                    <filter string="Week" name="group_week" context="{'group_by': 'week_start'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_staff_schedule" model="ir.actions.act_window">
+        <field name="name">Schedules</field>
+        <field name="res_model">staff.schedule</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_staff_schedule_search"/>
+        <field name="context">{'search_default_group_week': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a weekly staff schedule
+            </p>
+            <p>
+                Add employee shifts, review availability, then publish the schedule.
+            </p>
+        </field>
+    </record>
+</odoo>

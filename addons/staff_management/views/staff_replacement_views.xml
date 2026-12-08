@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_staff_replacement_request_list" model="ir.ui.view">
+        <field name="name">staff.replacement.request.list</field>
+        <field name="model">staff.replacement.request</field>
+        <field name="arch" type="xml">
+            <list string="Emergency Replacements"
+                  decoration-info="state == 'requested'"
+                  decoration-success="state == 'approved'"
+                  decoration-danger="state == 'rejected'">
+                <field name="date_start"/>
+                <field name="branch_id"/>
+                <field name="job_id"/>
+                <field name="unavailable_employee_id"/>
+                <field name="replacement_employee_id"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'requested'"
+                       decoration-success="state == 'approved'"
+                       decoration-danger="state == 'rejected'"/>
+                <field name="requested_by" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_staff_replacement_request_form" model="ir.ui.view">
+        <field name="name">staff.replacement.request.form</field>
+        <field name="model">staff.replacement.request</field>
+        <field name="arch" type="xml">
+            <form string="Emergency Replacement">
+                <header>
+                    <button name="action_approve" type="object" string="Approve and Reassign"
+                            class="btn-primary" invisible="state != 'requested'"/>
+                    <button name="action_reject" type="object" string="Reject"
+                            invisible="state != 'requested'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="requested,approved,rejected"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Shift to Cover">
+                            <field name="shift_id"
+                                   domain="[('schedule_id.state', '=', 'published')]"
+                                   readonly="id"/>
+                            <field name="unavailable_employee_id" readonly="1"/>
+                            <field name="branch_id" readonly="1"/>
+                            <field name="job_id" readonly="1"/>
+                        </group>
+                        <group string="Shift Time">
+                            <field name="date_start" readonly="1"/>
+                            <field name="date_end" readonly="1"/>
+                            <field name="requested_by" readonly="1"/>
+                            <field name="reason" readonly="state != 'requested'"/>
+                        </group>
+                    </group>
+                    <group string="Available Replacements">
+                        <field name="recommended_employee_ids" widget="many2many_tags" readonly="1"/>
+                        <field name="replacement_employee_id"
+                               domain="[('id', 'in', recommended_employee_ids)]"
+                               readonly="state != 'requested'"/>
+                    </group>
+                    <group string="Decision" invisible="state == 'requested'">
+                        <field name="approved_by" invisible="not approved_by"/>
+                        <field name="approved_on" invisible="not approved_on"/>
+                        <field name="rejected_by" invisible="not rejected_by"/>
+                        <field name="rejected_on" invisible="not rejected_on"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_staff_replacement_request_search" model="ir.ui.view">
+        <field name="name">staff.replacement.request.search</field>
+        <field name="model">staff.replacement.request</field>
+        <field name="arch" type="xml">
+            <search string="Search Emergency Replacements">
+                <field name="branch_id"/>
+                <field name="job_id"/>
+                <field name="unavailable_employee_id"/>
+                <field name="replacement_employee_id"/>
+                <filter string="Awaiting Approval" name="requested"
+                        domain="[('state', '=', 'requested')]"/>
+                <filter string="Approved" name="approved" domain="[('state', '=', 'approved')]"/>
+                <filter string="Rejected" name="rejected" domain="[('state', '=', 'rejected')]"/>
+                <group>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Branch" name="group_branch" context="{'group_by': 'branch_id'}"/>
+                    <filter string="Job Position" name="group_job" context="{'group_by': 'job_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_staff_replacement_request" model="ir.actions.act_window">
+        <field name="name">Emergency Replacements</field>
+        <field name="res_model">staff.replacement.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_staff_replacement_request_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Find a replacement for an upcoming shift
+            </p>
+            <p>
+                Recommendations check position, required skills, overlapping shifts, approved time off,
+                working hours, and surplus staffing at the employee's home branch.
+            </p>
+        </field>
+    </record>
+</odoo>

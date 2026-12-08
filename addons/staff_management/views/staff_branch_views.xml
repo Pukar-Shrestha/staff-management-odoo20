@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_staff_branch_list" model="ir.ui.view">
+        <field name="name">staff.branch.list</field>
+        <field name="model">staff.branch</field>
+        <field name="arch" type="xml">
+            <list string="Branches">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="manager_id" widget="many2one_avatar_employee"/>
+                <field name="work_location_id" optional="show"/>
+                <field name="resource_calendar_id" optional="show"/>
+                <field name="employee_count" string="Employees"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_staff_branch_form" model="ir.ui.view">
+        <field name="name">staff.branch.form</field>
+        <field name="model">staff.branch</field>
+        <field name="arch" type="xml">
+            <form string="Business Branch">
+                <sheet>
+                    <div class="oe_button_box" name="button_box" invisible="not id">
+                        <button class="oe_stat_button" name="action_open_employees" type="object" icon="group">
+                            <field string="Employees" name="employee_count" widget="statinfo"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name" string="Branch Name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Downtown Branch"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Branch Details">
+                            <field name="code" placeholder="e.g. BR-001"/>
+                            <field name="manager_id" widget="many2one_avatar_employee"/>
+                            <field name="work_location_id"/>
+                            <field name="address_id"/>
+                            <field name="phone" widget="phone"/>
+                            <field name="email" widget="email"/>
+                        </group>
+                        <group string="Scheduling &amp; Organization">
+                            <field name="resource_calendar_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="company_id" groups="!base.group_multi_company" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Assigned Employees" name="employees">
+                            <field name="employee_ids" groups="hr.group_hr_user"
+                                   context="{'default_branch_id': id}">
+                                <list string="Assigned Employees">
+                                    <field name="name"/>
+                                    <field name="job_id"/>
+                                    <field name="department_id"/>
+                                    <field name="work_location_id" optional="show"/>
+                                    <field name="resource_calendar_id" optional="show"/>
+                                </list>
+                            </field>
+                            <field name="public_employee_ids" groups="!hr.group_hr_user" readonly="1">
+                                <list string="Assigned Employees">
+                                    <field name="name"/>
+                                    <field name="job_id"/>
+                                    <field name="department_id"/>
+                                    <field name="work_location_id" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes" placeholder="Branch notes or operational details..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_staff_branch_search" model="ir.ui.view">
+        <field name="name">staff.branch.search</field>
+        <field name="model">staff.branch</field>
+        <field name="arch" type="xml">
+            <search string="Search Branches">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="manager_id"/>
+                <filter string="My Managed Branches" name="my_branches" domain="[('manager_user_id', '=', uid)]"/>
+                <separator/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter string="Manager" name="group_manager" context="{'group_by': 'manager_id'}"/>
+                    <filter string="Company" name="group_company" context="{'group_by': 'company_id'}" groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_staff_branch" model="ir.actions.act_window">
+        <field name="name">Branches</field>
+        <field name="res_model">staff.branch</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_staff_branch_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first business branch
+            </p>
+            <p>
+                Configure branches to assign employees, manage shifts, and track staffing requirements.
+            </p>
+        </field>
+    </record>
+</odoo>
+

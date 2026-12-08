@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_staff_schedule_requirement_list" model="ir.ui.view">
+        <field name="name">staff.schedule.requirement.list</field>
+        <field name="model">staff.schedule.requirement</field>
+        <field name="arch" type="xml">
+            <list string="Manpower Requirements"
+                  decoration-danger="staffing_status == 'understaffed'"
+                  decoration-warning="staffing_status == 'overstaffed'">
+                <field name="week_start"/>
+                <field name="branch_id"/>
+                <field name="job_id"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="required_count" sum="Required"/>
+                <field name="actual_count" sum="Scheduled"/>
+                <field name="shortage_count" sum="Shortage"/>
+                <field name="surplus_count" sum="Surplus"/>
+                <field name="staffing_status" widget="badge"
+                       decoration-danger="staffing_status == 'understaffed'"
+                       decoration-success="staffing_status == 'adequate'"
+                       decoration-warning="staffing_status == 'overstaffed'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_staff_schedule_requirement_form" model="ir.ui.view">
+        <field name="name">staff.schedule.requirement.form</field>
+        <field name="model">staff.schedule.requirement</field>
+        <field name="arch" type="xml">
+            <form string="Manpower Requirement">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="schedule_id"/>
+                            <field name="branch_id" readonly="1"/>
+                            <field name="week_start" readonly="1"/>
+                            <field name="job_id"/>
+                        </group>
+                        <group string="Shift Coverage">
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="required_count"/>
+                            <field name="actual_count" readonly="1"/>
+                            <field name="shortage_count" readonly="1"/>
+                            <field name="surplus_count" readonly="1"/>
+                            <field name="staffing_status" widget="badge" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_staff_schedule_requirement_search" model="ir.ui.view">
+        <field name="name">staff.schedule.requirement.search</field>
+        <field name="model">staff.schedule.requirement</field>
+        <field name="arch" type="xml">
+            <search string="Search Manpower Requirements">
+                <field name="branch_id"/>
+                <field name="week_start"/>
+                <field name="job_id"/>
+                <filter string="Understaffed" name="understaffed"
+                        domain="[('staffing_status', '=', 'understaffed')]"/>
+                <filter string="Adequately Staffed" name="adequate"
+                        domain="[('staffing_status', '=', 'adequate')]"/>
+                <filter string="Overstaffed" name="overstaffed"
+                        domain="[('staffing_status', '=', 'overstaffed')]"/>
+                <group>
+                    <filter string="Branch" name="group_branch"
+                            context="{'group_by': 'branch_id'}"/>
+                    <filter string="Week" name="group_week"
+                            context="{'group_by': 'week_start'}"/>
+                    <filter string="Job Position" name="group_job"
+                            context="{'group_by': 'job_id'}"/>
+                    <filter string="Status" name="group_status"
+                            context="{'group_by': 'staffing_status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_staff_schedule_requirement_pivot" model="ir.ui.view">
+        <field name="name">staff.schedule.requirement.pivot</field>
+        <field name="model">staff.schedule.requirement</field>
+        <field name="arch" type="xml">
+            <pivot string="Manpower Coverage">
+                <field name="branch_id" type="row"/>
+                <field name="job_id" type="row"/>
+                <field name="week_start" type="col"/>
+                <field name="required_count" type="measure"/>
+                <field name="actual_count" type="measure"/>
+                <field name="shortage_count" type="measure"/>
+                <field name="surplus_count" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_staff_schedule_requirement_graph" model="ir.ui.view">
+        <field name="name">staff.schedule.requirement.graph</field>
+        <field name="model">staff.schedule.requirement</field>
+        <field name="arch" type="xml">
+            <graph string="Manpower Coverage" type="bar">
+                <field name="branch_id" type="row"/>
+                <field name="job_id" type="row"/>
+                <field name="required_count" type="measure"/>
+                <field name="actual_count" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_staff_manpower" model="ir.actions.act_window">
+        <field name="name">Manpower Requirements</field>
+        <field name="res_model">staff.schedule.requirement</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="search_view_id" ref="view_staff_schedule_requirement_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Define staffing requirements for a schedule
+            </p>
+            <p>
+                Compare required employees with shifts that cover each complete time window.
+            </p>
+        </field>
+    </record>
+</odoo>

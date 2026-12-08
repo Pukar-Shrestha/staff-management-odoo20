@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="res.groups.privilege" id="res_groups_privilege_staff_management">
+        <field name="name">Staff Management</field>
+        <field name="sequence">15</field>
+        <field name="category_id" ref="base.module_category_human_resources"/>
+    </record>
+
+    <!-- Employee: view personal schedules, submit shift exchanges -->
+    <record id="group_staff_employee" model="res.groups">
+        <field name="name">Employee</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="res_groups_privilege_staff_management"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Employees can view branches, personal schedules, and submit shift exchange requests.</field>
+    </record>
+
+    <!-- Branch Manager: manage branch schedules, manpower, approvals -->
+    <record id="group_staff_manager" model="res.groups">
+        <field name="name">Branch Manager</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="res_groups_privilege_staff_management"/>
+        <field name="implied_ids" eval="[(4, ref('group_staff_employee'))]"/>
+        <field name="comment">Branch Managers can manage their branch schedules, monitor manpower, and approve requests.</field>
+    </record>
+
+    <!-- Administrator: full configuration, branches, staffing requirements -->
+    <record id="group_staff_admin" model="res.groups">
+        <field name="name">Administrator</field>
+        <field name="sequence">30</field>
+        <field name="privilege_id" ref="res_groups_privilege_staff_management"/>
+        <field name="implied_ids" eval="[(4, ref('group_staff_manager')), (4, ref('hr.group_hr_user'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        <field name="comment">Administrators can configure branches, staffing requirements, and access all staff management records.</field>
+    </record>
+
+</odoo>
+

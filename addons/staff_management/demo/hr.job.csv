@@ -1,0 +1,4 @@
+id,name,company_id/id
+staff_demo_job_cashier,Cashier,base.main_company
+staff_demo_job_server,Server,base.main_company
+staff_demo_job_barista,Barista,base.main_company

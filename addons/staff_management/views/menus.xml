@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_staff_management_root"
+              name="Staff Management"
+              sequence="72"
+              groups="staff_management.group_staff_employee"
+              web_icon="hr,static/description/icon.png"/>
+
+    <menuitem id="menu_staff_branches"
+              name="Branches"
+              parent="menu_staff_management_root"
+              action="action_staff_branch"
+              sequence="10"/>
+
+    <menuitem id="menu_staff_schedules"
+              name="Schedules"
+              parent="menu_staff_management_root"
+              action="action_staff_schedule"
+              sequence="5"/>
+
+    <menuitem id="menu_staff_manpower"
+              name="Manpower"
+              parent="menu_staff_management_root"
+              action="action_staff_manpower"
+              groups="staff_management.group_staff_manager"
+              sequence="7"/>
+
+    <menuitem id="menu_staff_shift_exchanges"
+              name="Shift Exchanges"
+              parent="menu_staff_management_root"
+              action="action_staff_shift_exchange"
+              sequence="8"/>
+
+    <menuitem id="menu_staff_replacements"
+              name="Emergency Replacements"
+              parent="menu_staff_management_root"
+              action="action_staff_replacement_request"
+              groups="staff_management.group_staff_manager"
+              sequence="9"/>
+
+    <menuitem id="menu_staff_deployments"
+              name="Inter-Branch Deployments"
+              parent="menu_staff_management_root"
+              action="action_staff_branch_deployment"
+              groups="staff_management.group_staff_manager"
+              sequence="11"/>
+
+    <menuitem id="menu_staff_workforce_report"
+              name="Hours and Cost"
+              parent="menu_staff_management_root"
+              action="action_staff_schedule_report"
+              groups="staff_management.group_staff_manager"
+              sequence="12"/>
+
+    <menuitem id="menu_staff_configuration"
+              name="Configuration"
+              parent="menu_staff_management_root"
+              groups="staff_management.group_staff_admin"
+              sequence="90"/>
+
+    <menuitem id="menu_staff_config_branches"
+              name="Branches"
+              parent="menu_staff_configuration"
+              action="action_staff_branch"
+              sequence="10"/>
+
+    <menuitem id="menu_staff_config_work_locations"
+              name="Work Locations"
+              parent="menu_staff_configuration"
+              action="hr.hr_work_location_action"
+              sequence="20"/>
+</odoo>
+

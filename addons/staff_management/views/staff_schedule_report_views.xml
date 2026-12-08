@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_staff_schedule_report_list" model="ir.ui.view">
+        <field name="name">staff.schedule.report.list</field>
+        <field name="model">staff.schedule</field>
+        <field name="arch" type="xml">
+            <list string="Workforce Hours and Cost">
+                <field name="week_start"/>
+                <field name="branch_id"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'published'"/>
+                <field name="scheduled_hours" sum="Scheduled Hours"/>
+                <field name="required_hours" sum="Required Hours"/>
+                <field name="hours_variance" sum="Hours Variance"/>
+                <field name="company_currency_id" column_invisible="True"
+                       groups="hr.group_hr_manager"/>
+                <field name="estimated_gross_wage_cost" widget="monetary"
+                       groups="hr.group_hr_manager"/>
+                <field name="cost_missing_shifts" optional="show"
+                       groups="hr.group_hr_manager"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_staff_schedule_report_pivot" model="ir.ui.view">
+        <field name="name">staff.schedule.report.pivot</field>
+        <field name="model">staff.schedule</field>
+        <field name="arch" type="xml">
+            <pivot string="Scheduled vs Required Hours">
+                <field name="branch_id" type="row"/>
+                <field name="week_start" type="col"/>
+                <field name="scheduled_hours" type="measure"/>
+                <field name="required_hours" type="measure"/>
+                <field name="hours_variance" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_staff_schedule_report_graph" model="ir.ui.view">
+        <field name="name">staff.schedule.report.graph</field>
+        <field name="model">staff.schedule</field>
+        <field name="arch" type="xml">
+            <graph string="Scheduled vs Required Hours" type="bar">
+                <field name="week_start" type="row"/>
+                <field name="scheduled_hours" type="measure"/>
+                <field name="required_hours" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_staff_schedule_report_search" model="ir.ui.view">
+        <field name="name">staff.schedule.report.search</field>
+        <field name="model">staff.schedule</field>
+        <field name="arch" type="xml">
+            <search string="Search Workforce Hours and Cost">
+                <field name="branch_id"/>
+                <field name="week_start"/>
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Published" name="published" domain="[('state', '=', 'published')]"/>
+                <group>
+                    <filter string="Branch" name="group_branch"
+                            context="{'group_by': 'branch_id'}"/>
+                    <filter string="Week" name="group_week"
+                            context="{'group_by': 'week_start'}"/>
+                    <filter string="Status" name="group_state"
+                            context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_staff_schedule_report" model="ir.actions.act_window">
+        <field name="name">Workforce Hours and Cost</field>
+        <field name="res_model">staff.schedule</field>
+        <field name="view_mode">list,pivot,graph</field>
+        <field name="search_view_id" ref="view_staff_schedule_report_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Compare scheduled hours with required manpower hours
+            </p>
+            <p>
+                Gross wage estimates appear only for authorized HR managers and are shown
+                per schedule in the company's currency.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_staff_schedule_report_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_staff_schedule_report_list"/>
+        <field name="act_window_id" ref="action_staff_schedule_report"/>
+    </record>
+
+    <record id="action_staff_schedule_report_pivot" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">pivot</field>
+        <field name="view_id" ref="view_staff_schedule_report_pivot"/>
+        <field name="act_window_id" ref="action_staff_schedule_report"/>
+    </record>
+
+    <record id="action_staff_schedule_report_graph" model="ir.actions.act_window.view">
+        <field name="sequence" eval="3"/>
+        <field name="view_mode">graph</field>
+        <field name="view_id" ref="view_staff_schedule_report_graph"/>
+        <field name="act_window_id" ref="action_staff_schedule_report"/>
+    </record>
+</odoo>

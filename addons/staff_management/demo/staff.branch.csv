@@ -1,0 +1,4 @@
+id,name,code,company_id/id
+staff_demo_branch_thamel,Thamel,DEMO-THA,base.main_company
+staff_demo_branch_patan,Patan,DEMO-PAT,base.main_company
+staff_demo_branch_jhamsikhel,Jhamsikhel,DEMO-JHA,base.main_company

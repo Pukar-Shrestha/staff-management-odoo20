@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_staff_shift_exchange_list" model="ir.ui.view">
+        <field name="name">staff.shift.exchange.list</field>
+        <field name="model">staff.shift.exchange</field>
+        <field name="arch" type="xml">
+            <list string="Shift Exchanges"
+                  decoration-info="state in ('requested', 'accepted')"
+                  decoration-success="state == 'approved'"
+                  decoration-danger="state == 'rejected'">
+                <field name="requester_employee_id"/>
+                <field name="target_employee_id"/>
+                <field name="branch_id"/>
+                <field name="job_id"/>
+                <field name="requester_shift_start"/>
+                <field name="requester_shift_end"/>
+                <field name="target_shift_id" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-info="state in ('requested', 'accepted')"
+                       decoration-success="state == 'approved'"
+                       decoration-danger="state == 'rejected'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_staff_shift_exchange_form" model="ir.ui.view">
+        <field name="name">staff.shift.exchange.form</field>
+        <field name="model">staff.shift.exchange</field>
+        <field name="arch" type="xml">
+            <form string="Shift Exchange">
+                <header>
+                    <button name="action_accept" type="object" string="Accept"
+                            class="btn-primary"
+                            invisible="state != 'requested' or target_employee_id.user_id != uid or not target_shift_id"/>
+                    <button name="action_reject" type="object" string="Reject"
+                            invisible="state not in ('requested', 'accepted') or target_employee_id.user_id != uid"/>
+                    <button name="action_approve" type="object" string="Approve"
+                            class="btn-primary" groups="staff_management.group_staff_manager"
+                            invisible="state != 'accepted'"/>
+                    <button name="action_reject" type="object" string="Manager Reject"
+                            groups="staff_management.group_staff_manager"
+                            invisible="state not in ('requested', 'accepted')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="requested,accepted,approved,rejected"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Request">
+                            <field name="requester_user_id" invisible="1"/>
+                            <field name="requester_employee_id" readonly="1"/>
+                            <field name="requester_shift_id"
+                                   domain="[('employee_id.user_id', '=', uid), ('schedule_id.state', '=', 'published')]"
+                                   readonly="id"
+                                   invisible="target_employee_id.user_id == uid"/>
+                            <field name="requester_shift_start" readonly="1"/>
+                            <field name="requester_shift_end" readonly="1"/>
+                            <field name="branch_id" readonly="1"/>
+                            <field name="job_id" readonly="1"/>
+                        </group>
+                        <group string="Proposed Exchange">
+                            <field name="target_employee_id"
+                                   domain="[('branch_id', '=', branch_id), ('job_id', '=', job_id), ('user_id', '!=', False)]"
+                                   readonly="id"/>
+                            <field name="target_shift_id"
+                                   domain="[('employee_id', '=', target_employee_id), ('branch_id', '=', branch_id), ('job_id', '=', job_id), ('schedule_id.state', '=', 'published')]"
+                                   readonly="state != 'requested' or target_employee_id.user_id != uid"
+                                   invisible="not target_shift_id and target_employee_id.user_id != uid"/>
+                        </group>
+                    </group>
+                    <group string="Decision" invisible="state == 'requested'">
+                        <group>
+                            <field name="accepted_by" invisible="not accepted_by"/>
+                            <field name="accepted_on" invisible="not accepted_on"/>
+                            <field name="approved_by" invisible="not approved_by"/>
+                            <field name="approved_on" invisible="not approved_on"/>
+                            <field name="rejected_by" invisible="not rejected_by"/>
+                        </group>
+                        <group>
+                            <field name="rejection_reason" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_staff_shift_exchange_search" model="ir.ui.view">
+        <field name="name">staff.shift.exchange.search</field>
+        <field name="model">staff.shift.exchange</field>
+        <field name="arch" type="xml">
+            <search string="Search Shift Exchanges">
+                <field name="requester_employee_id"/>
+                <field name="target_employee_id"/>
+                <field name="branch_id"/>
+                <field name="job_id"/>
+                <filter string="Requested" name="requested" domain="[('state', '=', 'requested')]"/>
+                <filter string="Awaiting Approval" name="accepted" domain="[('state', '=', 'accepted')]"/>
+                <filter string="Approved" name="approved" domain="[('state', '=', 'approved')]"/>
+                <filter string="Rejected" name="rejected" domain="[('state', '=', 'rejected')]"/>
+                <group>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Branch" name="group_branch" context="{'group_by': 'branch_id'}"/>
+                    <filter string="Job Position" name="group_job" context="{'group_by': 'job_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_staff_shift_exchange" model="ir.actions.act_window">
+        <field name="name">Shift Exchanges</field>
+        <field name="res_model">staff.shift.exchange</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_staff_shift_exchange_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Request a shift exchange
+            </p>
+            <p>
+                Select one of your future published shifts and an employee in the same branch and position.
+            </p>
+        </field>
+    </record>
+</odoo>

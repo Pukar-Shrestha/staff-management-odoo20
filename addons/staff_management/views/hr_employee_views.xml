@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Employee Form: add Branch assignment under Work Information -->
+    <record id="view_employee_form_staff_branch" model="ir.ui.view">
+        <field name="name">hr.employee.form.staff.branch</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='work']/field[@name='department_id']" position="after">
+                <field name="branch_id" placeholder="Select assigned branch..."/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Employee List: add optional Branch column -->
+    <record id="view_employee_list_staff_branch" model="ir.ui.view">
+        <field name="name">hr.employee.list.staff.branch</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='department_id']" position="after">
+                <field name="branch_id" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Employee Search: add Branch field & searchpanel -->
+    <record id="view_employee_filter_staff_branch" model="ir.ui.view">
+        <field name="name">hr.employee.search.staff.branch</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='job_id']" position="after">
+                <field name="branch_id"/>
+            </xpath>
+            <xpath expr="//searchpanel/field[@name='department_id']" position="after">
+                <field name="branch_id" icon="building" enable_counters="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Public Employee Form: add Branch (read-only) -->
+    <record id="view_employee_public_form_staff_branch" model="ir.ui.view">
+        <field name="name">hr.employee.public.form.staff.branch</field>
+        <field name="model">hr.employee.public</field>
+        <field name="inherit_id" ref="hr.hr_employee_public_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='department_id']" position="after">
+                <field name="branch_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Public Employee Search: add Branch -->
+    <record id="view_employee_public_search_staff_branch" model="ir.ui.view">
+        <field name="name">hr.employee.public.search.staff.branch</field>
+        <field name="model">hr.employee.public</field>
+        <field name="inherit_id" ref="hr.hr_employee_public_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='job_title']" position="after">
+                <field name="branch_id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
+

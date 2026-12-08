@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="staff_demo_requirement_cashier_thamel" model="staff.schedule.requirement">
+        <field name="schedule_id" ref="staff_demo_schedule_thamel"/>
+        <field name="job_id" ref="staff_demo_job_cashier"/>
+        <field name="date_start" eval="(datetime.now().replace(hour=9, minute=0, second=0, microsecond=0) - timedelta(days=datetime.now().weekday())).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="date_end" eval="(datetime.now().replace(hour=17, minute=0, second=0, microsecond=0) - timedelta(days=datetime.now().weekday())).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="required_count">3</field>
+    </record>
+    <record id="staff_demo_requirement_server_thamel" model="staff.schedule.requirement">
+        <field name="schedule_id" ref="staff_demo_schedule_thamel"/>
+        <field name="job_id" ref="staff_demo_job_server"/>
+        <field name="date_start" eval="(datetime.now().replace(hour=9, minute=0, second=0, microsecond=0) - timedelta(days=datetime.now().weekday())).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="date_end" eval="(datetime.now().replace(hour=17, minute=0, second=0, microsecond=0) - timedelta(days=datetime.now().weekday())).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="required_count">4</field>
+    </record>
+    <record id="staff_demo_requirement_barista_thamel" model="staff.schedule.requirement">
+        <field name="schedule_id" ref="staff_demo_schedule_thamel"/>
+        <field name="job_id" ref="staff_demo_job_barista"/>
+        <field name="date_start" eval="(datetime.now().replace(hour=9, minute=0, second=0, microsecond=0) - timedelta(days=datetime.now().weekday())).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="date_end" eval="(datetime.now().replace(hour=17, minute=0, second=0, microsecond=0) - timedelta(days=datetime.now().weekday())).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="required_count">2</field>
+    </record>
+
+    <record id="staff_demo_requirement_cashier_patan" model="staff.schedule.requirement">
+        <field name="schedule_id" ref="staff_demo_schedule_patan"/>
+        <field name="job_id" ref="staff_demo_job_cashier"/>
+        <field name="date_start" eval="(datetime.now().replace(hour=9, minute=0, second=0, microsecond=0) - timedelta(days=datetime.now().weekday())).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="date_end" eval="(datetime.now().replace(hour=17, minute=0, second=0, microsecond=0) - timedelta(days=datetime.now().weekday())).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="required_count">3</field>
+    </record>
+    <record id="staff_demo_requirement_server_patan" model="staff.schedule.requirement">
+        <field name="schedule_id" ref="staff_demo_schedule_patan"/>
+        <field name="job_id" ref="staff_demo_job_server"/>
+        <field name="date_start" eval="(datetime.now().replace(hour=9, minute=0, second=0, microsecond=0) - timedelta(days=datetime.now().weekday())).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="date_end" eval="(datetime.now().replace(hour=17, minute=0, second=0, microsecond=0) - timedelta(days=datetime.now().weekday())).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="required_count">4</field>
+    </record>
+    <record id="staff_demo_requirement_barista_patan" model="staff.schedule.requirement">
+        <field name="schedule_id" ref="staff_demo_schedule_patan"/>
+        <field name="job_id" ref="staff_demo_job_barista"/>
+        <field name="date_start" eval="(datetime.now().replace(hour=9, minute=0, second=0, microsecond=0) - timedelta(days=datetime.now().weekday())).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="date_end" eval="(datetime.now().replace(hour=17, minute=0, second=0, microsecond=0) - timedelta(days=datetime.now().weekday())).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="required_count">2</field>
+    </record>
+
+    <record id="staff_demo_requirement_cashier_jhamsikhel" model="staff.schedule.requirement">
+        <field name="schedule_id" ref="staff_demo_schedule_jhamsikhel"/>
+        <field name="job_id" ref="staff_demo_job_cashier"/>
+        <field name="date_start" eval="(datetime.now().replace(hour=9, minute=0, second=0, microsecond=0) - timedelta(days=datetime.now().weekday())).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="date_end" eval="(datetime.now().replace(hour=17, minute=0, second=0, microsecond=0) - timedelta(days=datetime.now().weekday())).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="required_count">3</field>
+    </record>
+    <record id="staff_demo_requirement_server_jhamsikhel" model="staff.schedule.requirement">
+        <field name="schedule_id" ref="staff_demo_schedule_jhamsikhel"/>
+        <field name="job_id" ref="staff_demo_job_server"/>
+        <field name="date_start" eval="(datetime.now().replace(hour=9, minute=0, second=0, microsecond=0) - timedelta(days=datetime.now().weekday())).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="date_end" eval="(datetime.now().replace(hour=17, minute=0, second=0, microsecond=0) - timedelta(days=datetime.now().weekday())).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="required_count">4</field>
+    </record>
+    <record id="staff_demo_requirement_barista_jhamsikhel" model="staff.schedule.requirement">
+        <field name="schedule_id" ref="staff_demo_schedule_jhamsikhel"/>
+        <field name="job_id" ref="staff_demo_job_barista"/>
+        <field name="date_start" eval="(datetime.now().replace(hour=9, minute=0, second=0, microsecond=0) - timedelta(days=datetime.now().weekday())).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="date_end" eval="(datetime.now().replace(hour=17, minute=0, second=0, microsecond=0) - timedelta(days=datetime.now().weekday())).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="required_count">2</field>
+    </record>
+</odoo>
