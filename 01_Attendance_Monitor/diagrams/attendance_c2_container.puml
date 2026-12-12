@@ -1,0 +1,43 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+LAYOUT_WITH_LEGEND()
+
+title Attendance Monitor System - Container Diagram (C2)
+
+Person(worker, "Cafe Worker / Barista", "Uses store kiosk to check in/out and web portal for regularizations.")
+Person(manager, "Branch Manager", "Uses web client to oversee attendance, monitor shifts, and approve adjustments.")
+Person(hr_admin, "HR Administrator", "Configures policies, manages shifts, and runs compliance audits.")
+
+System_Boundary(c1, "Attendance Monitor System Boundary") {
+    Container(kiosk_app, "Kiosk UI Client", "JavaScript / Owl 3", "Touch-friendly kiosk application running on counter tablets for quick PIN and RFID badge punch operations.")
+    Container(web_client, "Manager / HR Web Client", "JavaScript / Owl 3 / Bootstrap", "Responsive desktop and mobile web interface for managing rosters, approving regularizations, and viewing analytics.")
+    Container_Boundary(odoo_server, "Odoo 20 Application Server") {
+        Container(web_controllers, "Web Controllers & API Router", "Python / Werkzeug", "Handles JSON-RPC and REST endpoints for kiosk authentication, punch logs, and adjustment submissions.")
+        Container(attendance_module, "Attendance Business Logic Engine", "Python / Odoo ORM", "Executes working hour calculations, grace period evaluations, break duration deductions, and regularization state machines.")
+        Container(cron_scheduler, "Background Cron Scheduler", "Python / ir.cron", "Executes automated daily routines: evaluates missing punches, tallies late arrivals, and triggers penalty deductions.")
+    }
+
+    ContainerDb(postgres_db, "Relational Database", "PostgreSQL 16", "Stores employee punch timestamps, shift allocations, break logs, penalty counters, and regularization audit records.")
+}
+
+System_Ext(biometric_device, "Biometric & RFID Scanner", "Hardware device capturing fingerprint or RFID card ID at store entry.")
+System_Ext(smtp_server, "Corporate SMTP Mail Server", "Dispatches attendance notifications, warning letters, and approval requests.")
+System_Ext(payroll_engine, "Payroll & Compensation Engine", "Computes monthly salaries based on validated net hours, overtime, and deductions.")
+
+Rel(worker, kiosk_app, "Scans badge or enters PIN", "Physical Touch / RFID")
+Rel(biometric_device, web_controllers, "Sends punch event stream (Device ID, User ID, Timestamp)", "HTTPS / REST")
+Rel(kiosk_app, web_controllers, "Sends check-in/out and break events", "JSON-RPC / HTTPS")
+Rel(worker, web_client, "Submits regularization requests and views monthly hours", "HTTPS")
+Rel(manager, web_client, "Audits live branch status and validates adjustments", "HTTPS")
+Rel(hr_admin, web_client, "Configures shift rules and audits company records", "HTTPS")
+
+Rel(web_client, web_controllers, "Sends UI requests and state updates", "JSON-RPC / HTTPS")
+Rel(web_controllers, attendance_module, "Invokes business methods and workflows", "Python Method Call")
+Rel(cron_scheduler, attendance_module, "Triggers scheduled policy checks", "Internal Job Queue")
+Rel(attendance_module, postgres_db, "Reads and writes normalized attendance data", "SQL / psycopg2")
+
+Rel(attendance_module, smtp_server, "Queues email notifications for tardiness and regularizations", "SMTP")
+Rel(attendance_module, payroll_engine, "Provides monthly validated hours, overtime, and penalty tallies", "ORM / SQL View")
+
+@enduml

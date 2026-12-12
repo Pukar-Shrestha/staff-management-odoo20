@@ -1,0 +1,39 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+LAYOUT_TOP_DOWN()
+
+title Attendance Monitor System - System Context Diagram (C1)
+
+' ==========================================
+' Top Row: Both Blue Person Containers
+' ==========================================
+Person(employee, "Cafe Employee", "Checks in/out, logs meal/tea breaks, and submits attendance regularizations.")
+Person(manager, "Store Manager / HR", "Schedules shifts, tracks live attendance, and approves attendance adjustments.")
+
+' Anchor both blue Person containers side-by-side at the top
+employee -[hidden]right- manager
+
+' ==========================================
+' Middle Row: Kiosk Terminal & Main System
+' ==========================================
+System_Ext(kiosk_device, "Store Kiosk / Biometric Terminal", "Counter tablet and RFID/PIN scanner for fast employee punch operations.")
+System(attendance_app, "Attendance Monitor System", "Records working hours, validates grace periods, deducts break times, and manages regularization approvals.")
+
+kiosk_device -[hidden]right- attendance_app
+
+' ==========================================
+' Bottom Row: Downstream External Systems
+' ==========================================
+System_Ext(payroll_system, "Payroll System", "Calculates monthly salaries and deductions based on verified work hours and overtime.")
+
+' ==========================================
+' Relationships
+' ==========================================
+Rel_D(employee, kiosk_device, "Punches in/out & logs breaks", "PIN / RFID Badge")
+Rel_R(kiosk_device, attendance_app, "Sends punch events & timestamps", "HTTPS / JSON-RPC")
+Rel_D(employee, attendance_app, "Submits regularizations & views hours", "HTTPS / Web Portal")
+Rel_D(manager, attendance_app, "Monitors daily attendance & approves adjustments", "HTTPS / Web Client")
+Rel_D(attendance_app, payroll_system, "Sends validated net hours, overtime & deductions", "Internal API / Export")
+
+@enduml

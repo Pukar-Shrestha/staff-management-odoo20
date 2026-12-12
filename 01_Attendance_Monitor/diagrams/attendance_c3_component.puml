@@ -1,0 +1,46 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+LAYOUT_WITH_LEGEND()
+
+title Attendance Monitor System - Component Diagram (C3: Attendance Module)
+
+Container(web_controllers, "Web Controllers & API Router", "Python / Werkzeug", "Receives incoming JSON-RPC and REST requests from Kiosk tablets, web clients, and biometric terminals.")
+ContainerDb(postgres_db, "Relational Database", "PostgreSQL 16", "Stores attendance logs, shift policies, break intervals, and regularization records.")
+System_Ext(smtp_server, "SMTP Mail Gateway", "Dispatches email alerts and task reminders.")
+
+Container_Boundary(attendance_module, "Attendance Monitor Module (Backend Core)") {
+    Component(kiosk_service, "Kiosk & Authentication Controller", "Python Controller", "Validates 4-digit PINs, scans RFID badges, resolves employee identity, and returns kiosk UI status.")
+    Component(attendance_core, "Attendance Core Service", "models/hr_attendance.py", "Central orchestrator managing check-in/out lifecycles, net hours computation, and daily attendance state.")
+    Component(shift_engine, "Shift Policy Engine", "models/hr_shift_schedule.py", "Matches punch times against assigned rosters (Morning, Evening, Night), handles midnight shifts, and evaluates grace periods.")
+    Component(break_tracker, "Break Tracking Subsystem", "models/hr_attendance_break.py", "Records start/end of lunch and tea breaks, validates allowed limits, and computes excess duration deductions.")
+    Component(penalty_calc, "Punctuality & Penalty Manager", "Python Service", "Tracks monthly late arrival counts, enforces progressive penalties (3 lates = Half Day), and evaluates early departures.")
+    Component(overtime_calc, "Overtime & Comp-Off Engine", "Python Service", "Computes hours exceeding shift schedules, enforces minimum thresholds, and routes overtime for manager sign-off.")
+    Component(regularization_engine, "Regularization Workflow Manager", "models/hr_attendance_regularization.py", "Manages state machine (Draft -> Submitted -> Approved/Rejected), validates missing punches, and recalculates hours upon approval.")
+    Component(chatter_adapter, "Notification & Audit Dispatcher", "mail.thread / mail.activity.mixin", "Logs immutable audit trails, creates manager review activities, and dispatches automated emails.")
+    Component(orm_layer, "Odoo ORM & Data Access Layer", "Odoo Models Base", "Executes secure database transactions, record rules, and constraint validations.")
+}
+
+Rel(web_controllers, kiosk_service, "Routes kiosk punch requests", "JSON-RPC")
+Rel(web_controllers, regularization_engine, "Routes adjustment submissions and approvals", "JSON-RPC")
+Rel(web_controllers, attendance_core, "Routes manual attendance adjustments", "JSON-RPC")
+
+Rel(kiosk_service, attendance_core, "Invokes punchIn() / punchOut()", "Method Call")
+Rel(attendance_core, shift_engine, "Requests shift schedule & grace period validation", "Method Call")
+Rel(attendance_core, break_tracker, "Retrieves break durations for hour deduction", "Method Call")
+Rel(attendance_core, penalty_calc, "Evaluates tardiness rules and increments penalty count", "Method Call")
+Rel(attendance_core, overtime_calc, "Submits extra hours for overtime verification", "Method Call")
+
+Rel(regularization_engine, attendance_core, "Updates approved check-in/out timestamps and triggers recomputation", "Method Call")
+Rel(regularization_engine, chatter_adapter, "Dispatches approval/rejection alerts to employee", "Method Call")
+Rel(penalty_calc, chatter_adapter, "Sends late arrival warning notifications", "Method Call")
+
+Rel(attendance_core, orm_layer, "Persists attendance records", "ORM API")
+Rel(shift_engine, orm_layer, "Fetches employee calendar and shift templates", "ORM API")
+Rel(break_tracker, orm_layer, "Persists break start/end timestamps", "ORM API")
+Rel(regularization_engine, orm_layer, "Persists adjustment requests and audit state", "ORM API")
+
+Rel(chatter_adapter, smtp_server, "Sends outgoing email messages", "SMTP")
+Rel(orm_layer, postgres_db, "Executes SQL queries and transaction commits", "SQL / psycopg2")
+
+@enduml
