@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_attendance_monitor_list" model="ir.ui.view">
+        <field name="name">attendance.monitor.list</field>
+        <field name="model">attendance.monitor</field>
+        <field name="arch" type="xml">
+            <list string="Attendance" decoration-danger="attendance_status == 'short_day'"
+                  decoration-warning="attendance_status in ('late', 'half_day')">
+                <field name="attendance_date"/>
+                <field name="employee_id"/>
+                <field name="check_in"/>
+                <field name="check_out"/>
+                <field name="worked_hours" widget="float_time"/>
+                <field name="break_hours" widget="float_time"/>
+                <field name="late_minutes"/>
+                <field name="early_departure_minutes"/>
+                <field name="overtime_hours" widget="float_time"/>
+                <field name="attendance_status" widget="badge"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_attendance_monitor_form" model="ir.ui.view">
+        <field name="name">attendance.monitor.form</field>
+        <field name="model">attendance.monitor</field>
+        <field name="arch" type="xml">
+            <form string="Attendance">
+                <header>
+                    <button name="action_check_in" type="object" string="Check In"
+                            class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_start_break" type="object" string="Start Break"
+                            invisible="state != 'in_progress'"/>
+                    <button name="action_end_break" type="object" string="End Break"
+                            class="oe_highlight" invisible="state != 'on_break'"/>
+                    <button name="action_check_out" type="object" string="Check Out"
+                            class="oe_highlight" invisible="state != 'in_progress'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,in_progress,on_break,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Employee and Shift">
+                            <field name="employee_id" readonly="state != 'draft'"/>
+                            <field name="attendance_date" readonly="state != 'draft'"/>
+                            <field name="shift_start" readonly="state != 'draft'"/>
+                            <field name="shift_end" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Policy">
+                            <field name="grace_minutes" readonly="state != 'draft'"/>
+                            <field name="required_hours" readonly="state != 'draft'"/>
+                            <field name="half_day_hours" readonly="state != 'draft'"/>
+                            <field name="attendance_status" widget="badge"/>
+                        </group>
+                    </group>
+                    <group string="Time Summary">
+                        <group>
+                            <field name="check_in"/>
+                            <field name="check_out"/>
+                            <field name="worked_hours" widget="float_time"/>
+                            <field name="break_hours" widget="float_time"/>
+                        </group>
+                        <group>
+                            <field name="late_minutes"/>
+                            <field name="early_departure_minutes"/>
+                            <field name="overtime_hours" widget="float_time"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Breaks">
+                            <field name="break_ids" readonly="1">
+                                <list>
+                                    <field name="start_datetime"/>
+                                    <field name="end_datetime"/>
+                                    <field name="duration_hours" widget="float_time"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_attendance_monitor_search" model="ir.ui.view">
+        <field name="name">attendance.monitor.search</field>
+        <field name="model">attendance.monitor</field>
+        <field name="arch" type="xml">
+            <search string="Attendance">
+                <field name="employee_id"/>
+                <field name="attendance_date"/>
+                <filter name="in_progress" string="In Progress"
+                        domain="[('state', 'in', ['in_progress', 'on_break'])]"/>
+                <filter name="late" string="Late"
+                        domain="[('attendance_status', '=', 'late')]"/>
+                <filter name="half_day" string="Half Day"
+                        domain="[('attendance_status', '=', 'half_day')]"/>
+                <filter name="short_day" string="Below Half Day"
+                        domain="[('attendance_status', '=', 'short_day')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_employee" string="Employee"
+                            context="{'group_by': 'employee_id'}"/>
+                    <filter name="group_date" string="Date"
+                            context="{'group_by': 'attendance_date'}"/>
+                    <filter name="group_status" string="Status"
+                            context="{'group_by': 'attendance_status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_attendance_monitor" model="ir.actions.act_window">
+        <field name="name">Attendance</field>
+        <field name="res_model">attendance.monitor</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_attendance_monitor_search"/>
+        <field name="context">{'search_default_group_date': 1}</field>
+    </record>
+
+    <menuitem id="menu_attendance_monitor"
+              name="Attendance Monitor"
+              parent="hr.menu_hr_root"
+              action="action_attendance_monitor"
+              sequence="45"
+              groups="hr.group_hr_user"/>
+</odoo>

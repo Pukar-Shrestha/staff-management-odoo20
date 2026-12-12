@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="employee_attendance_demo_maya" model="hr.employee">
+        <field name="name">Maya Chen</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="employee_attendance_demo_arun" model="hr.employee">
+        <field name="name">Arun Thapa</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+
+    <record id="attendance_demo_present" model="attendance.monitor">
+        <field name="employee_id" ref="employee_attendance_demo_maya"/>
+        <field name="attendance_date">2026-02-02</field>
+        <field name="shift_start">2026-02-02 09:00:00</field>
+        <field name="shift_end">2026-02-02 17:00:00</field>
+        <field name="check_in">2026-02-02 09:05:00</field>
+        <field name="check_out">2026-02-02 17:35:00</field>
+        <field name="state">done</field>
+    </record>
+    <record id="attendance_demo_late" model="attendance.monitor">
+        <field name="employee_id" ref="employee_attendance_demo_arun"/>
+        <field name="attendance_date">2026-02-02</field>
+        <field name="shift_start">2026-02-02 09:00:00</field>
+        <field name="shift_end">2026-02-02 17:00:00</field>
+        <field name="check_in">2026-02-02 09:16:00</field>
+        <field name="check_out">2026-02-02 18:00:00</field>
+        <field name="state">done</field>
+    </record>
+    <record id="attendance_demo_break" model="attendance.monitor.break">
+        <field name="attendance_id" ref="attendance_demo_present"/>
+        <field name="start_datetime">2026-02-02 12:00:00</field>
+        <field name="end_datetime">2026-02-02 12:30:00</field>
+    </record>
+    <record id="attendance_demo_break_late" model="attendance.monitor.break">
+        <field name="attendance_id" ref="attendance_demo_late"/>
+        <field name="start_datetime">2026-02-02 12:00:00</field>
+        <field name="end_datetime">2026-02-02 12:30:00</field>
+    </record>
+</odoo>

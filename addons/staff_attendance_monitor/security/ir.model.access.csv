@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_attendance_monitor_hr_user,attendance.monitor HR user,model_attendance_monitor,hr.group_hr_user,1,1,1,1
+access_attendance_monitor_break_hr_user,attendance.monitor.break HR user,model_attendance_monitor_break,hr.group_hr_user,1,1,1,1
